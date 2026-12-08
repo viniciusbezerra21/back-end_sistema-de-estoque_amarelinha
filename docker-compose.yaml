@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: amaralinho-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: amaralinho_estoque
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    container_name: amaralinho-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+        SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/amarelinha_estoque?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+        SPRING_DATASOURCE_USERNAME: root
+        SPRING_DATASOURCE_PASSWORD: root
+        SPRING_FLYWAY_ENABLED: "true"
+        SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+        SPRINGDOC_SWAGGER_UI_ENABLED: "true"
+        SPRINGDOC_API_DOCS_ENABLED: "true"
+
+volumes:
+  mysql_data:
